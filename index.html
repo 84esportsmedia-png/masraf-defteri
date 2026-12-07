@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>My Finance</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#152238;--panel2:#1c2d46;--muted:#9aabc1;--green:#35d39a;--red:#ff7185;--blue:#70b7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#080e19);color:#f4f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:22px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}.brand{font-size:13px;letter-spacing:2px;color:#a9bad0}.title{font-size:25px;font-weight:800;margin-top:5px}
+.card{background:linear-gradient(135deg,#203653,#15243a);border:1px solid #314966;border-radius:22px;padding:20px;margin-bottom:15px;box-shadow:0 12px 35px #0003}.muted{color:var(--muted);font-size:13px}.balance{font-size:34px;font-weight:800;margin:8px 0 16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#ffffff0c;border-radius:14px;padding:12px}.stat b{display:block;font-size:18px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.btn{border:0;border-radius:14px;padding:14px 12px;color:white;font-size:15px;font-weight:700;background:#263c59}.btn.greenbtn{background:#147d61}.btn.redbtn{background:#a83f55}.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.section{background:var(--panel);border:1px solid #263a55;border-radius:16px;padding:14px 8px;text-align:center;color:#eaf2ff;font-size:13px}.section span{display:block;font-size:24px;margin-bottom:7px}
+h2{font-size:17px;margin:22px 0 10px}.item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel);border:1px solid #243750;border-radius:14px;padding:13px;margin:8px 0}.item small{display:block;color:var(--muted);margin-top:4px}.amount{font-weight:800;white-space:nowrap}.empty{padding:20px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101a2bed;backdrop-filter:blur(18px);border-top:1px solid #293c55;display:flex;justify-content:center;gap:6px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:3}nav button{flex:1;max-width:150px;background:transparent;border:0;color:#aabbd0;padding:8px 4px;font-size:12px}nav button.active{color:#fff;background:#263c59;border-radius:12px}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:5}.overlay.show{display:flex}.sheet{width:100%;max-width:620px;margin:auto;background:#17263b;border:1px solid #354c68;border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -15px 45px #0007}.handle{width:42px;height:4px;background:#63748a;border-radius:9px;margin:0 auto 16px}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:18px;font-weight:800}.close{background:#293c55;border:0;color:white;border-radius:10px;padding:7px 11px;font-size:18px}
+label{display:block;color:#bdcadd;font-size:13px;margin:12px 0 6px}input,select{width:100%;border:1px solid #405775;background:#0e1a2b;color:white;border-radius:12px;padding:13px;font-size:16px;outline:none}.save{width:100%;margin-top:18px;background:#287fbd;border:0;border-radius:13px;color:white;font-size:16px;font-weight:800;padding:15px}.tabs{display:flex;gap:8px}.tabs button{flex:1}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><div class="brand">MY FINANCE</div><div class="title" id="pageTitle">Genel Bakış</div></div><div style="font-size:27px">◈</div></div>
+ <section id="home">
+  <div class="card"><div class="muted">Toplam bakiye</div><div class="balance" id="balance">₺0,00</div><div class="stats"><div class="stat"><span class="muted">Toplam gelir</span><b class="green" id="income">₺0,00</b></div><div class="stat"><span class="muted">Toplam gider</span><b class="red" id="expense">₺0,00</b></div></div></div>
+  <div class="actions"><button class="btn greenbtn" onclick="openSheet('Gelir')">＋ Gelir ekle</button><button class="btn redbtn" onclick="openSheet('Gider')">－ Gider ekle</button></div>
+  <div class="sections"><button class="section" onclick="showPage('Kişisel')"><span>👤</span>Kişisel</button><button class="section" onclick="showPage('Motosiklet')"><span>🏍️</span>Motosiklet</button><button class="section" onclick="showPage('Borç Defteri')"><span>🤝</span>Borç defteri</button></div>
+ </section>
+ <section id="transactions"><h2>Son işlemler</h2><div id="list"></div></section>
+ <section id="debts" class="hidden"><div class="actions"><button class="btn" onclick="openDebt('Borç')">＋ Borç ekle</button><button class="btn" onclick="openDebt('Alacak')">＋ Alacak ekle</button></div><div id="debtList"></div></section>
+ <section id="categoryArea" class="hidden"><h2>Kategoriler</h2><div class="card"><label>Yeni kategori</label><input id="newCategory" placeholder="Örn. Motor bakımı"><button class="save" onclick="addCategory()">Kategori oluştur</button></div><div id="categoryList"></div></section>
+</main>
+<nav><button class="active" onclick="showPage('Genel Bakış',this)">⌂<br>Özet</button><button onclick="showPage('Kişisel',this)">👤<br>Kişisel</button><button onclick="showPage('Motosiklet',this)">🏍️<br>Motor</button><button onclick="showPage('Borç Defteri',this)">🤝<br>Borçlar</button><button onclick="showPage('Kategoriler',this)">☷<br>Kategoriler</button></nav>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="handle"></div><div class="sheethead"><span id="sheetTitle">Gelir ekle</span><button class="close" onclick="closeSheet()">×</button></div>
+ <div class="tabs"><button class="btn greenbtn" onclick="setKind('Gelir')">Gelir</button><button class="btn redbtn" onclick="setKind('Gider')">Gider</button></div>
+ <label>Tutar (₺)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00">
+ <label>Açıklama</label><input id="description" placeholder="Örn. Günlük kurye kazancı">
+ <label>Kategori</label><select id="category"></select>
+ <label>Hangi bölüm?</label><select id="area"><option>Kişisel</option><option>Motosiklet</option><option>Genel</option></select>
+ <button class="save" onclick="saveTransaction()">Kaydet</button></div></div>
+<div class="overlay" id="debtOverlay" onclick="if(event.target===this)closeDebt()"><div class="sheet"><div class="handle"></div><div class="sheethead"><span id="debtTitle">Borç ekle</span><button class="close" onclick="closeDebt()">×</button></div><label>Kişi adı</label><input id="debtPerson" placeholder="Kiminle?"><label>Tutar (₺)</label><input id="debtAmount" type="number" inputmode="decimal" placeholder="0,00"><label>Açıklama</label><input id="debtDesc" placeholder="İsteğe bağlı"><button class="save" onclick="saveDebt()">Kaydet</button></div></div>
+<script>
+const money=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n||0);
+let data=JSON.parse(localStorage.getItem('myFinanceData')||'{"transactions":[],"debts":[],"categories":["Kurye kazancı","Bahşiş","Benzin","Yemek","Bakım","Tamir","Market","Eğlence","Diğer"]}');
+let kind='Gelir',debtKind='Borç',currentPage='Genel Bakış';
+function persist(){localStorage.setItem('myFinanceData',JSON.stringify(data));render()}
+function setKind(k){kind=k;document.getElementById('sheetTitle').textContent=k+' ekle'}
+function openSheet(k){setKind(k);document.getElementById('amount').value='';document.getElementById('description').value='';fillCategories();document.getElementById('overlay').classList.add('show')}
+function closeSheet(){document.getElementById('overlay').classList.remove('show')}
+function fillCategories(){document.getElementById('category').innerHTML=data.categories.map(c=>`<option>${esc(c)}</option>`).join('')}
+function saveTransaction(){let amount=Number(document.getElementById('amount').value),description=document.getElementById('description').value.trim();if(!(amount>0)||!description){alert('Tutarı ve açıklamayı gir.');return}data.transactions.unshift({id:Date.now(),kind,amount,description,category:document.getElementById('category').value,area:document.getElementById('area').value,date:new Date().toISOString()});persist();closeSheet()}
+function showPage(p,btn){currentPage=p;document.getElementById('pageTitle').textContent=p;document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else{let b=[...document.querySelectorAll('nav button')].find(x=>x.textContent.includes(p==='Genel Bakış'?'Özet':p==='Motosiklet'?'Motor':p==='Borç Defteri'?'Borçlar':p));if(b)b.classList.add('active')}
+document.getElementById('home').classList.toggle('hidden',!['Genel Bakış','Kişisel','Motosiklet'].includes(p));document.getElementById('transactions').classList.toggle('hidden',p==='Borç Defteri'||p==='Kategoriler');document.getElementById('debts').classList.toggle('hidden',p!=='Borç Defteri');document.getElementById('categoryArea').classList.toggle('hidden',p!=='Kategoriler');render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let inc=data.transactions.filter(x=>x.kind==='Gelir').reduce((a,x)=>a+x.amount,0),out=data.transactions.filter(x=>x.kind==='Gider').reduce((a,x)=>a+x.amount,0);document.getElementById('balance').textContent=money(inc-out);document.getElementById('income').textContent=money(inc);document.getElementById('expense').textContent=money(out);
+let tx=data.transactions.filter(x=>currentPage==='Genel Bakış'||x.area===currentPage);document.getElementById('list').innerHTML=tx.length?tx.map(x=>`<div class="item"><div><b>${esc(x.description)}</b><small>${esc(x.area)} · ${esc(x.category)} · ${new Date(x.date).toLocaleDateString('tr-TR')}</small></div><div class="amount ${x.kind==='Gelir'?'green':'red'}">${x.kind==='Gelir'?'+':'−'}${money(x.amount)}<br><button onclick="deleteTx(${x.id})" style="background:none;border:0;color:#9aabc1;padding:5px 0">Sil</button></div></div>`).join(''):'<div class="empty">Henüz işlem yok. Gelir veya gider ekleyerek başla.</div>';
+document.getElementById('debtList').innerHTML=data.debts.length?data.debts.map(d=>`<div class="item"><div><b>${esc(d.person)} · ${esc(d.kind)}</b><small>${esc(d.description||'Açıklama yok')}</small></div><div class="amount">${money(d.amount)}<br><button onclick="deleteDebt(${d.id})" style="background:none;border:0;color:#9aabc1;padding:5px 0">Sil</button></div></div>`).join(''):'<div class="empty">Henüz borç veya alacak kaydı yok.</div>';
+document.getElementById('categoryList').innerHTML=data.categories.map(c=>`<div class="item"><b>${esc(c)}</b><button onclick="removeCategory('${esc(c).replace(/'/g,"\\'")}')" style="background:none;border:0;color:#ff8798">Sil</button></div>`).join('');}
+function deleteTx(id){if(confirm('Bu işlem silinsin mi?')){data.transactions=data.transactions.filter(x=>x.id!==id);persist()}}
+function addCategory(){let c=document.getElementById('newCategory').value.trim();if(c&&!data.categories.includes(c)){data.categories.push(c);document.getElementById('newCategory').value='';persist()} }
+function removeCategory(c){if(confirm(c+' kategorisi silinsin mi?')){data.categories=data.categories.filter(x=>x!==c);persist()}}
+function openDebt(k){debtKind=k;document.getElementById('debtTitle').textContent=k+' ekle';document.getElementById('debtOverlay').classList.add('show')}
+function closeDebt(){document.getElementById('debtOverlay').classList.remove('show')}
+function saveDebt(){let person=document.getElementById('debtPerson').value.trim(),amount=Number(document.getElementById('debtAmount').value);if(!person||!(amount>0)){alert('Kişi adını ve tutarı gir.');return}data.debts.unshift({id:Date.now(),kind:debtKind,person,amount,description:document.getElementById('debtDesc').value.trim()});persist();closeDebt();document.getElementById('debtPerson').value='';document.getElementById('debtAmount').value='';document.getElementById('debtDesc').value=''}
+render();
+</script>
+</body></html>
